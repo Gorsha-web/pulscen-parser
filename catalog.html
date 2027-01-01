@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Каталог товаров</title>
+  <style>
+:root {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef2f8;
+  --text: #1b2430;
+  --muted: #5d6a7d;
+  --border: #d7deea;
+  --accent: #2f6fed;
+  --accent-soft: #e8f0ff;
+  --danger: #8a3a3a;
+  --radius: 14px;
+  --shadow: 0 6px 20px rgba(20, 30, 50, 0.08);
+  --gap: 16px;
+  --maxw: 1280px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f141c;
+    --surface: #171d28;
+    --surface-2: #1e2735;
+    --text: #e8edf5;
+    --muted: #a8b4c7;
+    --border: #334055;
+    --accent: #7aa7ff;
+    --accent-soft: #22314a;
+    --danger: #ffb3b3;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+}
+*,
+*::before,
+*::after { box-sizing: border-box; }
+html { color-scheme: light dark; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Noto Sans", Arial, sans-serif;
+  font-size: clamp(14px, 1.6vw, 16px);
+  line-height: 1.45;
+  color: var(--text);
+  background: linear-gradient(180deg, var(--surface-2), var(--bg) 220px);
+  min-width: 320px;
+}
+.page {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: clamp(12px, 2.5vw, 28px);
+}
+.page-header {
+  margin-bottom: 18px;
+  padding: clamp(14px, 2vw, 22px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.page-header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(22px, 3.2vw, 34px);
+  line-height: 1.2;
+}
+.summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.96rem;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+  margin-bottom: 18px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
+  flex: 1 1 220px;
+}
+.control-label {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.control input,
+.control select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.control input::placeholder { color: var(--muted); }
+.control input:focus-visible,
+.control select:focus-visible,
+.card-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--gap);
+  align-items: stretch;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.card-media {
+  aspect-ratio: 4 / 3;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+.card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.card-placeholder { padding: 12px; text-align: center; }
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  min-width: 0;
+}
+.card-title {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.3;
+  word-break: break-word;
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.card-meta span {
+  padding: 2px 8px;
+  background: var(--accent-soft);
+  border-radius: 999px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.card-description {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.card-price {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.card-link {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.card-link:hover { text-decoration: underline; }
+.empty {
+  margin: 18px 0 0;
+  padding: 18px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+.noscript {
+  margin-top: 16px;
+  padding: 12px 14px;
+  color: var(--danger);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+@media (max-width: 700px) {
+  .control { flex-basis: 100%; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="page-header">
+      <h1>Каталог товаров</h1>
+      <p id="summary" class="summary" aria-live="polite">Загрузка каталога…</p>
+    </header>
+
+    <main>
+      <section class="toolbar" aria-label="Фильтры и сортировка">
+        <label class="control">
+          <span class="control-label">Поиск</span>
+          <input id="search" type="search" placeholder="По названию или описанию" autocomplete="off">
+        </label>
+
+        <label class="control">
+          <span class="control-label">Поставщик</span>
+          <select id="seller">
+            <option value="all">Все поставщики</option>
+          </select>
+        </label>
+
+        <label class="control">
+          <span class="control-label">Сортировка</span>
+          <select id="sort">
+            <option value="name">По названию</option>
+            <option value="price-asc">Цена: по возрастанию</option>
+            <option value="price-desc">Цена: по убыванию</option>
+          </select>
+        </label>
+      </section>
+
+      <section id="grid" class="grid" aria-live="polite" aria-label="Список товаров"></section>
+      <p id="empty" class="empty" hidden>Ничего не найдено. Попробуйте изменить фильтры.</p>
+      <noscript>
+        <p class="noscript">Для поиска, фильтрации и сортировки включите JavaScript. Данные каталога встроены в страницу.</p>
+      </noscript>
+    </main>
+  </div>
+
+  <script type="application/json" id="catalog-data">[{"id":0,"name":"Аналоговый-телефон Cisco CP-7945G","seller":"Нефтегазпродукт","category":"Без категории","description":"В наличии","price_raw":"Цена по запросу","price_value":null,"image":"","url":"https://perm.pulscen.ru/products/analogovy_telefon_cisco_cp_7945g_98886761"},{"id":1,"name":"IP-телефон VP-20P","seller":"Строительное оборудование","category":"Без категории","description":"В наличии","price_raw":"Цена по запросу","price_value":null,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_vp_20p_253486087"},{"id":2,"name":"Телефон Yealink SIP-T23P Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"11 055 руб./шт.","price_value":1105500,"image":"","url":"https://perm.pulscen.ru/products/telefon_yealink_sip_t23p_telefoniya_voip_289028102"},{"id":3,"name":"Подключение Корпоративной мобильной связи Телфин","seller":"KLO ENTERTAINMENT","category":"Без категории","description":"В наличии","price_raw":"от 340 руб./мес","price_value":34000,"image":"","url":"https://perm.pulscen.ru/products/korporativnaya_mobilnaya_svyaz_telfin_310012604"},{"id":4,"name":"Мини-ПК для подключения адаптеров","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"9 990 руб./комплект","price_value":999000,"image":"","url":"https://perm.pulscen.ru/products/mini_pk_dlya_podklyucheniya_adapterov_59099032"},{"id":5,"name":"Телефон IP с поддержкой 12 SIP-аккаунтов, с 8 программируемыми кнопками, с поддержкой Poe, без блока питания Yealink","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"12 592.03 руб./шт.","price_value":1259203,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_s_podderzhkoy_12_sip_akkauntov_s_8_programmiruyemymi_knopkami_s_podderzhkoy_poe_bez_bloka_pitaniya_yealink_316840536"},{"id":6,"name":"IP-телефон VP-20","seller":"Строительное оборудование","category":"Без категории","description":"В наличии","price_raw":"Цена по запросу","price_value":null,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_vp_20_253486086"},{"id":7,"name":"Офисная IP АТС SMG-500: 250 SIP абонентов с опциональным расширением до 500, 4 порта 10/100/1000Base-T (RJ-45)","seller":"Строительное оборудование","category":"Без категории","description":"В наличии","price_raw":"Цена по запросу","price_value":null,"image":"","url":"https://perm.pulscen.ru/products/ofisnaya_ip_ats_smg_500_250_sip_abonentov_s_optsionalnym_rasshireniyem_do_500_4_porta_10_100_1000base_t_rj_45_253486243"},{"id":8,"name":"Блок питания PV-15 для IP-телефонов серии VP-15 (P), 5В, 2А","seller":"Строительное оборудование","category":"Без категории","description":"В наличии","price_raw":"Цена по запросу","price_value":null,"image":"","url":"https://perm.pulscen.ru/products/blok_pitaniya_pv_15_dlya_ip_telefonov_serii_vp_15_p_5v_2a_253486148"},{"id":9,"name":"IP-телефон VP-15P: 2 SIP аккаунта, 2x100M, ЖК дисплей, PoE","seller":"Строительное оборудование","category":"Без категории","description":"В наличии","price_raw":"Цена по запросу","price_value":null,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_vp_15p_2_sip_akkaunta_2x100m_zhk_displey_poe_253486085"},{"id":10,"name":"IP-телефон VP-15: 2 SIP аккаунта, 2x100M, ЖК дисплей","seller":"Строительное оборудование","category":"Без категории","description":"В наличии","price_raw":"Цена по запросу","price_value":null,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_vp_15_2_sip_akkaunta_2x100m_zhk_displey_253486084"},{"id":11,"name":"IP-телефон VP-12: 2 SIP аккаунта, 2x100M, ЖК дисплей","seller":"Строительное оборудование","category":"Без категории","description":"В наличии","price_raw":"Цена по запросу","price_value":null,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_vp_12_2_sip_akkaunta_2x100m_zhk_displey_253486083"},{"id":12,"name":"IP-телефон Cisco CP-8865-3PCC-K9","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"72 359 руб./шт.","price_value":7235900,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_8865_3pcc_k9_telefoniya_voip_289026592"},{"id":13,"name":"IP телефон Cisco CP-7821-K9 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"11 211 руб./шт.","price_value":1121100,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_7821_k9_telefoniya_voip_298161283"},{"id":14,"name":"IP Телефон Cisco CP-8945-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"17 561 руб./шт.","price_value":1756100,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_8945_k9_telefoniya_voip_289026971"},{"id":15,"name":"IP-телефон Cisco CP-8865-K9 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"36 292 руб./шт.","price_value":3629200,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_8865_k9_telefoniya_voip_296219957"},{"id":16,"name":"IP Телефон Cisco CP-8831-EU-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"45 712 руб./шт.","price_value":4571200,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_8831_eu_k9_telefoniya_voip_289023021"},{"id":17,"name":"IP Телефон Cisco CP-6945-C-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"17 121 руб./шт.","price_value":1712100,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_6945_c_k9_telefoniya_voip_289026842"},{"id":18,"name":"Модуль расширения Cisco CP-8800-V-KEM, для IP-телефонов серии 8800, 18 программируемых клавиш, ЖК-дисплей Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"34 395 руб./шт.","price_value":3439500,"image":"","url":"https://perm.pulscen.ru/products/modul_ip_telefona_cisco_cp_8800_v_kem_telefoniya_voip_296219958"},{"id":19,"name":"Телефон VoIP Yealink SIP-T31G Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"5 383 руб./шт.","price_value":538300,"image":"","url":"https://perm.pulscen.ru/products/telefon_voip_yealink_sip_t31g_telefoniya_voip_289026915"},{"id":20,"name":"IP Телефон Cisco CP-7941G Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"19 061 руб./шт.","price_value":1906100,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_7941g_telefoniya_voip_289024937"},{"id":21,"name":"IP Телефон Cisco CP-9971-WL-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"52 596 руб./шт.","price_value":5259600,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_9971_wl_k9_telefoniya_voip_289027021"},{"id":22,"name":"IP Телефон Cisco CP-8865-W-K9 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"54 536 руб./шт.","price_value":5453600,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_8865_w_k9_telefoniya_voip_289026016"},{"id":23,"name":"Подставка Cisco CP-DSKCH-8821 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"21 885 руб./шт.","price_value":2188500,"image":"","url":"https://perm.pulscen.ru/products/podstavka_cisco_cp_dskch_8821_telefoniya_voip_289026126"},{"id":24,"name":"IP телефон Cisco CP-8821-K9 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"71 480 руб./шт.","price_value":7148000,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_8821_k9_telefoniya_voip_289027016"},{"id":25,"name":"IP Телефон Cisco CP-8941-L-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"33 357 руб./шт.","price_value":3335700,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_8941_l_k9_telefoniya_voip_289027083"},{"id":26,"name":"IP Телефон Cisco CP-6911-C-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"12 425 руб./шт.","price_value":1242500,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_6911_c_k9_telefoniya_voip_289028111"},{"id":27,"name":"IP Телефон Cisco CP-6921-CL-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"11 055 руб./шт.","price_value":1105500,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_6921_cl_k9_telefoniya_voip_289028104"},{"id":28,"name":"IP-телефон Cisco CP-8832-NR-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"106 434 руб./шт.","price_value":10643400,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_8832_nr_k9_telefoniya_voip_289028103"},{"id":29,"name":"IP Телефон Cisco CP-9951-W-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"47 653 руб./шт.","price_value":4765300,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_9951_w_k9_telefoniya_voip_289027056"},{"id":30,"name":"IP Телефон Cisco CP-8832-EU-K9 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"120 316 руб./шт.","price_value":12031600,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_8832_eu_k9_telefoniya_voip_289028108"},{"id":31,"name":"IP Телефон Cisco SPA514G-XU Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"14 296 руб./шт.","price_value":1429600,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_spa514g_xu_telefoniya_voip_289026552"},{"id":32,"name":"IP телефон Avaya 9641G Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"40 946 руб./шт.","price_value":4094600,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_avaya_9641g_telefoniya_voip_289025441"},{"id":33,"name":"Консоль расширения Cisco CP-7916 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"19 061 руб./шт.","price_value":1906100,"image":"","url":"https://perm.pulscen.ru/products/konsol_rasshireniya_cisco_cp_7916_telefoniya_voip_289026296"},{"id":34,"name":"IP Телефон Cisco CP-7821-W-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"17 121 руб./шт.","price_value":1712100,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_7821_w_k9_telefoniya_voip_289026398"},{"id":35,"name":"IP Телефон Cisco CP-6901-C-K9 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"11 472 руб./шт.","price_value":1147200,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_6901_c_k9_telefoniya_voip_289026272"},{"id":36,"name":"IP-телефон Yealink SIP-T58W Pro Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"62 391 руб./шт.","price_value":6239100,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t58w_pro_telefoniya_voip_289024678"},{"id":37,"name":"IP Телефон Cisco CP-8811-K9 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"37 946 руб./шт.","price_value":3794600,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_8811_k9_telefoniya_voip_289026584"},{"id":38,"name":"IP Телефон Cisco CP-8831-K9 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"28 592 руб./шт.","price_value":2859200,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_8831_k9_telefoniya_voip_289025984"},{"id":39,"name":"IP Телефон Cisco CP-7931G= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"16 150 руб./шт.","price_value":1615000,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_7931g_telefoniya_voip_289023029"},{"id":40,"name":"IP Телефон Cisco CP-7832-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"42 888 руб./шт.","price_value":4288800,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_7832_k9_telefoniya_voip_289026656"},{"id":41,"name":"Зарядный комплект Cisco CP-DSKCH-8821-BUN Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"42 888 руб./шт.","price_value":4288800,"image":"","url":"https://perm.pulscen.ru/products/zaryadny_komplekt_cisco_cp_dskch_8821_bun_telefoniya_voip_289026239"},{"id":42,"name":"Аппарат телефонный для конференц-связи Yealink CP960 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"99 101 руб./шт.","price_value":9910100,"image":"","url":"https://perm.pulscen.ru/products/apparat_telefonny_dlya_konferents_svyazi_yealink_cp960_telefoniya_voip_289026951"},{"id":43,"name":"IP Телефон Cisco CP-9951-CL-CAM-K9 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"28 592 руб./шт.","price_value":2859200,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_9951_cl_cam_k9_telefoniya_voip_289026501"},{"id":44,"name":"IP-телефон Cisco CP-8832-K9 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"142 960 руб./шт.","price_value":14296000,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_8832_k9_telefoniya_voip_289026967"},{"id":45,"name":"IP-телефон Huawei EP2Z01IPHO eSpace 7920 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"36 622 руб./шт.","price_value":3662200,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_huawei_ep2z01ipho_espace_7920_telefoniya_voip_289026696"},{"id":46,"name":"IP Телефон Cisco CP-7940G Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"8 560 руб./шт.","price_value":856000,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_7940g_telefoniya_voip_289025552"},{"id":47,"name":"IP Телефон Cisco CP-7841-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"19 415 руб./шт.","price_value":1941500,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_7841_k9_telefoniya_voip_289026681"},{"id":48,"name":"IP Телефон Cisco CP-6961-W-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"13 283 руб./шт.","price_value":1328300,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_6961_w_k9_telefoniya_voip_289028113"},{"id":49,"name":"Трубка для IP телефонов Cisco 6900 CP-6900-MHS-CG Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"2 382 руб./шт.","price_value":238200,"image":"","url":"https://perm.pulscen.ru/products/trubka_dlya_ip_telefonov_cisco_6900_cp_6900_mhs_cg_telefoniya_voip_289026375"},{"id":50,"name":"Консоль расширения Cisco CP-8800-V-KEM Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"50 349 руб./шт.","price_value":5034900,"image":"","url":"https://perm.pulscen.ru/products/konsol_rasshireniya_cisco_cp_8800_v_kem_telefoniya_voip_289026452"},{"id":51,"name":"IP Телефон Cisco CP-6941-C-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"11 055 руб./шт.","price_value":1105500,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_6941_c_k9_telefoniya_voip_289028106"},{"id":52,"name":"Телефон VoIP Yealink SIP-T33G Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"9 619 руб./шт.","price_value":961900,"image":"","url":"https://perm.pulscen.ru/products/telefon_voip_yealink_sip_t33g_telefoniya_voip_289026133"},{"id":53,"name":"IP-телефон Huawei eSpace 6805 02160347 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"13 325 руб./шт.","price_value":1332500,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_huawei_espace_6805_02160347_telefoniya_voip_289026019"},{"id":54,"name":"IP телефон Avaya 1608-I Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"17 561 руб./шт.","price_value":1756100,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_avaya_1608_i_telefoniya_voip_289025948"},{"id":55,"name":"IP Телефон Cisco CP-9951-C-CAM-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"18 090 руб./шт.","price_value":1809000,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_9951_c_cam_k9_telefoniya_voip_289026130"},{"id":56,"name":"IP Телефон Cisco CP-8851-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"31 769 руб./шт.","price_value":3176900,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_8851_k9_telefoniya_voip_289023591"},{"id":57,"name":"IP телефон Yealink SIP-T43U Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"12 090 руб./шт.","price_value":1209000,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t43u_telefoniya_voip_289026682"},{"id":58,"name":"IP-телефон Avaya J189 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"31 857 руб./шт.","price_value":3185700,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_avaya_j189_telefoniya_voip_289026843"},{"id":59,"name":"IP Телефон Cisco CP-8851-R-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"47 653 руб./шт.","price_value":4765300,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_8851_r_k9_telefoniya_voip_289026744"},{"id":60,"name":"IP Телефон Cisco SPA504G-XU Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"14 296 руб./шт.","price_value":1429600,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_spa504g_xu_telefoniya_voip_289023509"},{"id":61,"name":"IP Телефон Cisco CP-7915 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"14 296 руб./шт.","price_value":1429600,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_7915_telefoniya_voip_289024519"},{"id":62,"name":"IP-телефон Huawei EP1Z01IPHO eSpace 7910 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"26 209 руб./шт.","price_value":2620900,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_huawei_ep1z01ipho_espace_7910_telefoniya_voip_289023459"},{"id":63,"name":"Трубка для IP телефонов Cisco 6900 CP-6900-LHS-CG Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"2 078 руб./шт.","price_value":207800,"image":"","url":"https://perm.pulscen.ru/products/trubka_dlya_ip_telefonov_cisco_6900_cp_6900_lhs_cg_telefoniya_voip_289024553"},{"id":64,"name":"IP-телефон Avaya 9641GS Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"30 004 руб./шт.","price_value":3000400,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_avaya_9641gs_telefoniya_voip_289022989"},{"id":65,"name":"IP Телефон Cisco CP-7861-W-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"36 005 руб./шт.","price_value":3600500,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_7861_w_k9_telefoniya_voip_289026074"},{"id":66,"name":"IP-телефон Yealink SIP-T33P Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"10 237 руб./шт.","price_value":1023700,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t33p_telefoniya_voip_289022908"},{"id":67,"name":"IP Телефон Cisco CP-7861-K9= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"26 474 руб./шт.","price_value":2647400,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_7861_k9_telefoniya_voip_289026763"},{"id":68,"name":"IP Телефон Cisco SPA502G-XU Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"10 626 руб./шт.","price_value":1062600,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_spa502g_xu_telefoniya_voip_289028101"},{"id":69,"name":"IP-телефон Cisco CP-7841-3PCC-K9 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"17 121 руб./шт.","price_value":1712100,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_7841_3pcc_k9_telefoniya_voip_289026247"},{"id":70,"name":"IP-телефон Yealink SIP-T53 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"17 121 руб./шт.","price_value":1712100,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t53_telefoniya_voip_289025205"},{"id":71,"name":"IP Телефон Cisco CP-7942G= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"14 296 руб./шт.","price_value":1429600,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_7942g_telefoniya_voip_289025179"},{"id":72,"name":"IP Телефон Cisco CP-7811-K9 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"16 150 руб./шт.","price_value":1615000,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_7811_k9_telefoniya_voip_289024007"},{"id":73,"name":"IP Телефон Cisco CP-7911G Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"11 383 руб./шт.","price_value":1138300,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_7911g_telefoniya_voip_289024254"},{"id":74,"name":"IP телефон Yealink SIP-T31 Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"6 795 руб./шт.","price_value":679500,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t31_telefoniya_voip_289026382"},{"id":75,"name":"Телефон VoIP Yealink SIP-T48U Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"29 474 руб./шт.","price_value":2947400,"image":"","url":"https://perm.pulscen.ru/products/telefon_voip_yealink_sip_t48u_telefoniya_voip_289025689"},{"id":76,"name":"Подставка для одного IP телефона и одной консоли расширения Cisco Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"9 531 руб./шт.","price_value":953100,"image":"","url":"https://perm.pulscen.ru/products/podstavka_dlya_odnogo_ip_telefona_i_odnoy_konsoli_rasshireniya_cisco_telefoniya_voip_289024067"},{"id":77,"name":"IP Телефон Cisco CP-3905= Телефония/VoIP","seller":"Азияторг","category":"Без категории","description":"В наличии","price_raw":"8 560 руб./шт.","price_value":856000,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_cisco_cp_3905_telefoniya_voip_289026914"},{"id":78,"name":"Whatcrm_подключение","seller":"KLO ENTERTAINMENT","category":"Без категории","description":"В наличии","price_raw":"от 1 390 руб./мес","price_value":139000,"image":"","url":"https://perm.pulscen.ru/products/whatcrm_310012599"},{"id":79,"name":"Виртуальная АТС «Телфин.Офис»_подключение","seller":"KLO ENTERTAINMENT","category":"Без категории","description":"В наличии","price_raw":"от 1 090 руб./мес","price_value":109000,"image":"","url":"https://perm.pulscen.ru/products/virtualnaya_ats_telfin_ofis_310012597"},{"id":80,"name":"Подключение омниканальной связи Телфин","seller":"KLO ENTERTAINMENT","category":"Без категории","description":"В наличии","price_raw":"от 3 300 руб./мес","price_value":330000,"image":"","url":"https://perm.pulscen.ru/products/omnikanalnaya_svyaz_telfin_310012602"},{"id":81,"name":"Сервис видеоконференций Телфин","seller":"KLO ENTERTAINMENT","category":"Без категории","description":"В наличии","price_raw":"от 10 990 руб./мес","price_value":1099000,"image":"","url":"https://perm.pulscen.ru/products/servis_videokonferentsi_telfin_310012600"},{"id":82,"name":"IP-телефон Yealink SIP-T40P","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"7 138.20 руб./шт.","price_value":713820,"image":"","url":"https://perm.pulscen.ru/products/ip_telefonyealink_sip_t40p_96328955"},{"id":83,"name":"Система записи и регистрации телефонных и радиопереговоров SpRecord А4","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"35 870 руб./шт.","price_value":3587000,"image":"","url":"https://perm.pulscen.ru/products/sistema_zapisi_i_registratsii_telefonnykh_i_radioperegovorov_sprecord_a4_18862534"},{"id":84,"name":"Модуль расширения для IP-телефона ESM 32","seller":"Фирма Салтан","category":"Без категории","description":"под заказ: до 14 дней","price_raw":"5 250 руб./шт.","price_value":525000,"image":"","url":"https://perm.pulscen.ru/products/modul_rasshireniya_dlya_ip_telefona_esm_32_20791183"},{"id":85,"name":"Аналоговый канал Автообзвона","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"8 700 руб./шт.","price_value":870000,"image":"","url":"https://perm.pulscen.ru/products/analogovy_kanal_avtoobzvona_44207082"},{"id":86,"name":"Система записи и регистрации телефонных и радиопереговоров SpRecord А8","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"50 990 руб./шт.","price_value":5099000,"image":"","url":"https://perm.pulscen.ru/products/sistema_zapisi_i_registratsii_telefonnykh_i_radioperegovorov_sprecord_a8_18862760"},{"id":87,"name":"IP-телефон Yealink W73P","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"14 492.30 руб./шт.","price_value":1449230,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_w52p_96356544"},{"id":88,"name":"IP-телефон Yealink SIP-T29G","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"18 426.60 руб./шт.","price_value":1842660,"image":"","url":"https://perm.pulscen.ru/products/ip_telefonyealink_sip_t29g_96327063"},{"id":89,"name":"Телефон Android SIP Yealink SIP-T56A","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"34 197.20 руб./шт.","price_value":3419720,"image":"","url":"https://perm.pulscen.ru/products/android_sip_telefon_yealink_sip_t56a_96347834"},{"id":90,"name":"IP-телефон Yealink SIP-T23G","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"7 055.20 руб./шт.","price_value":705520,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t23g_96322698"},{"id":91,"name":"Радиотрубка дополнительная Yealink W52H для Yealink W52P","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"6 225.20 руб./шт.","price_value":622520,"image":"","url":"https://perm.pulscen.ru/products/dopolnitelnaya_radiotrubka_yealink_w52h_dlya_yealink_w52p_96358295"},{"id":92,"name":"Телефон Android SIP Yealink SIP-T58V","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"49 054.70 руб./шт.","price_value":4905470,"image":"","url":"https://perm.pulscen.ru/products/android_sip_telefon_yealink_sip_t58v_96353372"},{"id":93,"name":"IP-телефон Yealink SIP-T46S","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"20 501.70 руб./шт.","price_value":2050170,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t46s_96339311"},{"id":94,"name":"IP-телефон Yealink SIP-T27G","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"11 288.40 руб./шт.","price_value":1128840,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t27g_96325169"},{"id":95,"name":"Система записи и регистрации телефонных и радиопереговоров SpRecord AT1","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"27 420 руб./шт.","price_value":2742000,"image":"","url":"https://perm.pulscen.ru/products/sistema_zapisi_registratsii_2855810"},{"id":96,"name":"IP-телефон Yealink SIP-T19 E2","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"4 150.10 руб./шт.","price_value":415010,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t19_e2_96317035"},{"id":97,"name":"Программа распознавания автомобильных номеров IPVideoRecord (лицензия на 1)","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"от 23 820 до 70 000 руб./шт.","price_value":2382000,"image":"","url":"https://perm.pulscen.ru/products/programma_raspoznavaniya_avtomobilnykh_nomerov_ipvideorecord_litsenziya_na_1_50315114"},{"id":98,"name":"ПО «Спрут-7/IP» Телефонное оборудование","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"от 24 000 до 320 000 руб./комплект","price_value":2400000,"image":"","url":"https://perm.pulscen.ru/products/po_sprut_7_ip_59464598"},{"id":99,"name":"IP-телефон Yealink SIP-T21 E2","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"5 395.20 руб./шт.","price_value":539520,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t21_e2_96320854"},{"id":100,"name":"Телефон Android SIP Yealink SIP-T58A","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"37 351.30 руб./шт.","price_value":3735130,"image":"","url":"https://perm.pulscen.ru/products/android_sip_telefon_yealink_sip_t58a_96350670"},{"id":101,"name":"Автообзвон SpRobot (сервер без каналов)","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"от 26 040 до 80 340 руб./шт.","price_value":2604000,"image":"","url":"https://perm.pulscen.ru/products/avtoobzvon_sprobot_server_bez_kanalov_130086323"},{"id":102,"name":"IP-телефон Yealink SIP-T42S","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"13 778.50 руб./шт.","price_value":1377850,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t42s_96332923"},{"id":103,"name":"SIP-трубка DECT W56H","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"7 304.20 руб./шт.","price_value":730420,"image":"","url":"https://perm.pulscen.ru/products/dect_sip_trubka_w56h_96363886"},{"id":104,"name":"Сервер записи автономный интеллектуальный «Спрут SR-4000» + ПО «Спрут-7»","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"от 60 000 до 85 000 руб./комплект","price_value":6000000,"image":"","url":"https://perm.pulscen.ru/products/avtonomny_intellektualny_server_zapisi_sprut_sr_4000_po_sprut_7_59465794"},{"id":105,"name":"IP-телефон ES330-PEN","seller":"Фирма Салтан","category":"Без категории","description":"под заказ: до 14 дней","price_raw":"7 900 руб./шт.","price_value":790000,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_es330_pen_20764171"},{"id":106,"name":"IP-телефон ES620-PE","seller":"Фирма Салтан","category":"Без категории","description":"под заказ: до 14 дней","price_raw":"10 350 руб./шт.","price_value":1035000,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_es620_pe_20763767"},{"id":107,"name":"IP-видеотелефон Yealink SIP VP-T49G","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"67 564.30 руб./шт.","price_value":6756430,"image":"","url":"https://perm.pulscen.ru/products/ip_videotelefon_yealink_sip_vp_t49g_96344969"},{"id":108,"name":"IP-телефон Yealink SIP-T41S","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"10 707.40 руб./шт.","price_value":1070740,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t41s_96332892"},{"id":109,"name":"Система записи и регистрации телефонных и радиопереговоров SpRecord А2","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"28 400 руб./шт.","price_value":2840000,"image":"","url":"https://perm.pulscen.ru/products/sistema_zapisi_i_registratsii_telefonnykh_i_radioperegovorov_sprecord_a2_18861974"},{"id":110,"name":"IP-телефон Escene CC800-N для Call-Центра","seller":"Фирма Салтан","category":"Без категории","description":"под заказ: до 14 дней","price_raw":"3 550 руб./шт.","price_value":355000,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_escene_cc800_n_dlya_call_tsentra_20819330"},{"id":111,"name":"IP-телефон Yealink SIP-T40G","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"8 798.30 руб./шт.","price_value":879830,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t40g_96330801"},{"id":112,"name":"IP-телефон Yealink SIP-T48S BLF, PoE, GigE, БЕЗ БП","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"23 240.80 руб./шт.","price_value":2324080,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t48s_blf_poe_gige_bez_bp_96344478"},{"id":113,"name":"SpRecord SIP (лицензия на 1 ПК и 1 канал)","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"32 700 руб./шт.","price_value":3270000,"image":"","url":"https://perm.pulscen.ru/products/sprecord_sip_litsenziya_na_1_pk_i_1_kanal_88213215"},{"id":114,"name":"IP-телефон Yealink SIP-T21P E2","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"6 059.20 руб./шт.","price_value":605920,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t21p_e2_96321426"},{"id":115,"name":"Автосекретарь SpRobot (лицензия на 1 ПК и 1 канал)","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"23 820 руб./шт.","price_value":2382000,"image":"","url":"https://perm.pulscen.ru/products/avtosekretar_sprobot_server_bez_kanalov_50642514"},{"id":116,"name":"IP-телефон Yealink SIP-T19P E2","seller":"Фирма Салтан","category":"Без категории","description":"В наличии","price_raw":"4 565.20 руб./шт.","price_value":456520,"image":"","url":"https://perm.pulscen.ru/products/ip_telefon_yealink_sip_t19p_e2_96320794"},{"id":117,"name":"IP телефон Yealink W73P комплект, новый","seller":"Русский порт","category":"Без категории","description":"В наличии: 9999","price_raw":"15 400 руб.","price_value":1540000,"image":"","url":"https://www.rus-port.ru/goods/299547621-yealink_w73p_komplekt_novy/order?utm_content=price_129269_telefoniya"},{"id":118,"name":"IP телефон Yealink W53P комплект, новый","seller":"Русский порт","category":"Без категории","description":"В наличии: 3","price_raw":"12 000 руб.","price_value":1200000,"image":"","url":"https://www.rus-port.ru/goods/299547622-yealink_w53p_komplekt_novy/order?utm_content=price_129269_telefoniya"},{"id":119,"name":"Блок питания 5VDC, 600mA для W53P(H),W56H,W60P,W73P(H),W76P,W79P,W59R,T30(P),T31(P, G),T33P(G) Yealink","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"1 097.83 руб./шт.","price_value":109783,"image":"","url":"https://perm.pulscen.ru/products/blok_pitaniya_5vdc_600ma_dlya_w53p_h_w56h_w60p_w73p_h_w76p_w79p_w59r_t30_p_t31_p_g_t33p_g_yealink_316840532"},{"id":120,"name":"Телефон IP начального уровня с поддержкой 2 SIP-аккаунтов, с HD-звуком, 5-сторонняя аудиоконференция, с поддержкой Poe,","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"5 323.98 руб./шт.","price_value":532398,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_nachalnogo_urovnya_s_podderzhkoy_2_sip_akkauntov_s_hd_zvukom_5_storonnyaya_audiokonferentsiya_s_podderzhkoy_poe_316840548"},{"id":121,"name":"Модуль расширения клавиш для IP-телефонов D-Link","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"7 039.59 руб./шт.","price_value":703959,"image":"","url":"https://perm.pulscen.ru/products/modul_rasshireniya_klavish_dlya_ip_telefonov_d_link_316841063"},{"id":122,"name":"Телефон IP с поддержкой 16 SIP-аккаунтов, с поддержкой Poe, без блока питания Yealink","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"29 063.96 руб./шт.","price_value":2906396,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_s_podderzhkoy_16_sip_akkauntov_s_podderzhkoy_poe_bez_bloka_pitaniya_yealink_316840538"},{"id":123,"name":"IP-ВИДЕОТЕЛЕФОН Beward","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"40 633.57 руб./шт.","price_value":4063357,"image":"","url":"https://perm.pulscen.ru/products/ip_videotelefon_beward_316840531"},{"id":124,"name":"Система IP-DECT (Базовая станция W70B и Телефон IP-DECT W73H ) до 10 SIP-аккаунтов Yealink","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"14 595.09 руб./шт.","price_value":1459509,"image":"","url":"https://perm.pulscen.ru/products/sistema_ip_dect_bazovaya_stantsiya_w70b_i_telefon_ip_dect_w73h_do_10_sip_akkauntov_yealink_316840537"},{"id":125,"name":"Телефон IP начального уровня с 4-мя линиями, поддержка PoE, без блока питания Yealink","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"12 780.97 руб./шт.","price_value":1278097,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_nachalnogo_urovnya_s_4_mya_liniyami_podderzhka_poe_bez_bloka_pitaniya_yealink_316840545"},{"id":126,"name":"Телефон IP начального уровня с поддержкой 2 SIP-аккаунтов, с 2 программируемыми кнопками и HD-звуком, 5-сторонняя аудиок","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"7 087.84 руб./шт.","price_value":708784,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_nachalnogo_urovnya_s_podderzhkoy_2_sip_akkauntov_s_2_programmiruyemymi_knopkami_i_hd_zvukom_5_storonnyaya_audiok_316840539"},{"id":127,"name":"Телефон- IP цветной дисплей, 1 WAN и 1 LAN порт 10/100Base-TX с PoE D-Link","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"13 460.79 руб./шт.","price_value":1346079,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_tsvetnoy_displey_1_wan_i_1_lan_port_10_100base_tx_s_poe_d_link_316841015"},{"id":128,"name":"Телефон IP начального уровня с поддержкой 2 SIP-аккаунтов, с 2 программируемыми кнопками и HD-звуком, 5-сторонняя аудиок","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"4 831.16 руб./шт.","price_value":483116,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_nachalnogo_urovnya_s_podderzhkoy_2_sip_akkauntov_s_2_programmiruyemymi_knopkami_i_hd_zvukom_5_storonnyaya_audiok_316840544"},{"id":129,"name":"Телефон VoIP D-Link","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"6 503.56 руб./шт.","price_value":650356,"image":"","url":"https://perm.pulscen.ru/products/telefon_voip_d_link_316841102"},{"id":130,"name":"Телефон IP начального уровня с 2-мя линиями, поддержка PoE Yealink","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"9 129.70 руб./шт.","price_value":912970,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_nachalnogo_urovnya_s_2_mya_liniyami_podderzhka_poe_yealink_316840541"},{"id":131,"name":"Телефон IP начального уровня с 2-мя линиями, поддержка PoE, цвет светло-серый Yealink","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"8 475.97 руб./шт.","price_value":847597,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_nachalnogo_urovnya_s_2_mya_liniyami_podderzhka_poe_tsvet_svetlo_sery_yealink_316840547"},{"id":132,"name":"Телефон IP начального уровня с поддержкой 4 SIP-аккаунтов, с 4 программируемыми кнопками и HD-звуком, с поддержкой Poe Y","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"8 402.07 руб./шт.","price_value":840207,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_nachalnogo_urovnya_s_podderzhkoy_4_sip_akkauntov_s_4_programmiruyemymi_knopkami_i_hd_zvukom_s_podderzhkoy_poe_y_316840546"},{"id":133,"name":"Телефон IP начального уровня с поддержкой 2 SIP-аккаунтов, с HD-звуком, 5-сторонняя аудиоконференция, с поддержкой Poe Y","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"5 462.42 руб./шт.","price_value":546242,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_nachalnogo_urovnya_s_podderzhkoy_2_sip_akkauntov_s_hd_zvukom_5_storonnyaya_audiokonferentsiya_s_podderzhkoy_poe_y_316840540"},{"id":134,"name":"Телефон VoIP с PoE 1хWAN, 1хLAN 10/100 Мб/с D-Link","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"6 737.35 руб./шт.","price_value":673735,"image":"","url":"https://perm.pulscen.ru/products/telefon_voip_s_poe_1khwan_1khlan_10_100_mb_s_d_link_316841100"},{"id":135,"name":"Телефон IP с поддержкой 16 SIP-аккаунтов, с 27 программируемыми кнопками, с поддержкой Poe, без блока питания, встроенны","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"46 256.62 руб./шт.","price_value":4625662,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_s_podderzhkoy_16_sip_akkauntov_s_27_programmiruyemymi_knopkami_s_podderzhkoy_poe_bez_bloka_pitaniya_vstroyenny_316840543"},{"id":136,"name":"Телефон IP начального уровня с поддержкой 1 SIP-аккаунта, 5-сторонняя аудиоконференция, без поддержки Poe Yealink","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"4 518.19 руб./шт.","price_value":451819,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_nachalnogo_urovnya_s_podderzhkoy_1_sip_akkaunta_5_storonnyaya_audiokonferentsiya_bez_podderzhki_poe_yealink_316840535"},{"id":137,"name":"Телефон IP-DECT, беспроводной (для W70B/W73P/W76P//W79P/W80B/W90B) Yealink","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"9 235.96 руб./шт.","price_value":923596,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_dect_besprovodnoy_dlya_w70b_w73p_w76p_w79p_w80b_w90b_yealink_316840542"},{"id":138,"name":"Телефон IP с поддержкой 16 SIP-аккаунтов, с поддержкой Poe, без блока питания Yealink","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"21 695.24 руб./шт.","price_value":2169524,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_s_podderzhkoy_16_sip_akkauntov_s_podderzhkoy_poe_bez_bloka_pitaniya_yealink_316840534"},{"id":139,"name":"Телефон IP со съемной 5 МП HD-камерой, с поддержкой 16 SIP-аккаунтов, сенсорный экран 7' с разрешением 1024х600, без бло","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"58 373.70 руб./шт.","price_value":5837370,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_so_semnoy_5_mp_hd_kameroy_s_podderzhkoy_16_sip_akkauntov_sensorny_ekran_7_s_razresheniyem_1024kh600_bez_blo_316840533"},{"id":140,"name":"Модуль расширения клавиш для IP-телефонов D-Link","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"7 522.07 руб./шт.","price_value":752207,"image":"","url":"https://perm.pulscen.ru/products/modul_rasshireniya_klavish_dlya_ip_telefonov_d_link_316841101"},{"id":141,"name":"Телефон IP начального уровня с поддержкой 2 SIP-аккаунтов, 5-сторонняя аудиоконференция, с поддержкой Poe Yealink","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"В наличии","price_raw":"5 019.41 руб./шт.","price_value":501941,"image":"","url":"https://perm.pulscen.ru/products/telefon_ip_nachalnogo_urovnya_s_podderzhkoy_2_sip_akkauntov_5_storonnyaya_audiokonferentsiya_s_podderzhkoy_poe_yealink_316840147"},{"id":142,"name":"Телефон VoIP с PoE 1хWAN, 1хLAN 10/100 Мб/с D-Link","seller":"JOINT-COMPANY.RU","category":"Без категории","description":"Под заказ","price_raw":"7 195.04 руб./шт.","price_value":719504,"image":"","url":"https://perm.pulscen.ru/products/telefon_voip_s_poe_1khwan_1khlan_10_100_mb_s_d_link_316841072"}]</script>
+  <script>
+(() => {
+  "use strict";
+
+  const dataEl = document.getElementById("catalog-data");
+  const gridEl = document.getElementById("grid");
+  const emptyEl = document.getElementById("empty");
+  const searchEl = document.getElementById("search");
+  const sellerEl = document.getElementById("seller");
+  const sortEl = document.getElementById("sort");
+  const summaryEl = document.getElementById("summary");
+
+  if (!dataEl || !gridEl || !emptyEl || !searchEl || !sellerEl || !sortEl || !summaryEl) {
+    return;
+  }
+
+  let products = [];
+  try {
+    const parsed = JSON.parse(dataEl.textContent || "[]");
+    products = Array.isArray(parsed) ? parsed : [];
+  } catch (_err) {
+    products = [];
+  }
+
+  const currencyFormatter = new Intl.NumberFormat("ru-RU", {
+    style: "currency",
+    currency: "RUB",
+    maximumFractionDigits: 2
+  });
+
+  const state = {
+    query: "",
+    seller: "all",
+    sort: "name"
+  };
+
+  function formatPrice(product) {
+    if (product && typeof product.price_value === "number" && Number.isFinite(product.price_value)) {
+      return currencyFormatter.format(product.price_value / 100);
+    }
+    if (product && typeof product.price_raw === "string" && product.price_raw.trim()) {
+      return product.price_raw.trim();
+    }
+    return "Цена не указана";
+  }
+
+  function safeText(value, fallback) {
+    if (typeof value === "string") {
+      const trimmed = value.trim();
+      return trimmed || fallback;
+    }
+    return fallback;
+  }
+
+  function createCard(product) {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const media = document.createElement("div");
+    media.className = "card-media";
+    if (product && typeof product.image === "string" && product.image.trim()) {
+      const img = document.createElement("img");
+      img.src = product.image;
+      img.alt = safeText(product.name, "Товар");
+      img.loading = "lazy";
+      img.decoding = "async";
+      media.appendChild(img);
+    } else {
+      const placeholder = document.createElement("span");
+      placeholder.className = "card-placeholder";
+      placeholder.textContent = "Нет фото";
+      media.appendChild(placeholder);
+    }
+
+    const body = document.createElement("div");
+    body.className = "card-body";
+
+    const title = document.createElement("h2");
+    title.className = "card-title";
+    title.textContent = safeText(product.name, "Без названия");
+
+    const meta = document.createElement("p");
+    meta.className = "card-meta";
+    const sellerBadge = document.createElement("span");
+    sellerBadge.textContent = "Поставщик: " + safeText(product.seller, "Без поставщика");
+    const categoryBadge = document.createElement("span");
+    categoryBadge.textContent = "Категория: " + safeText(product.category, "Без категории");
+    meta.appendChild(sellerBadge);
+    meta.appendChild(categoryBadge);
+
+    const description = document.createElement("p");
+    description.className = "card-description";
+    description.textContent = safeText(product.description, "Описание отсутствует.");
+
+    const price = document.createElement("div");
+    price.className = "card-price";
+    price.textContent = formatPrice(product);
+
+    body.appendChild(title);
+    body.appendChild(meta);
+    body.appendChild(description);
+    body.appendChild(price);
+
+    if (product && typeof product.url === "string" && product.url.trim()) {
+      const link = document.createElement("a");
+      link.className = "card-link";
+      link.href = product.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Открыть товар";
+      body.appendChild(link);
+    }
+
+    card.appendChild(media);
+    card.appendChild(body);
+    return card;
+  }
+
+  function normalizeText(value) {
+    return String(value || "").toLocaleLowerCase("ru").trim();
+  }
+
+  function compareName(a, b) {
+    return safeText(a.name, "").localeCompare(safeText(b.name, ""), "ru", { sensitivity: "base" });
+  }
+
+  function comparePriceAsc(a, b) {
+    const av = typeof a.price_value === "number" && Number.isFinite(a.price_value) ? a.price_value : null;
+    const bv = typeof b.price_value === "number" && Number.isFinite(b.price_value) ? b.price_value : null;
+    if (av === null && bv === null) return compareName(a, b);
+    if (av === null) return 1;
+    if (bv === null) return -1;
+    if (av !== bv) return av - bv;
+    return compareName(a, b);
+  }
+
+  function comparePriceDesc(a, b) {
+    const av = typeof a.price_value === "number" && Number.isFinite(a.price_value) ? a.price_value : null;
+    const bv = typeof b.price_value === "number" && Number.isFinite(b.price_value) ? b.price_value : null;
+    if (av === null && bv === null) return compareName(a, b);
+    if (av === null) return 1;
+    if (bv === null) return -1;
+    if (av !== bv) return bv - av;
+    return compareName(a, b);
+  }
+
+  function getSorted(items) {
+    const copy = items.slice();
+    if (state.sort === "price-asc") {
+      copy.sort(comparePriceAsc);
+    } else if (state.sort === "price-desc") {
+      copy.sort(comparePriceDesc);
+    } else {
+      copy.sort(compareName);
+    }
+    return copy;
+  }
+
+  function getFiltered() {
+    const query = normalizeText(state.query);
+    return products.filter((product) => {
+      const seller = safeText(product.seller, "Без поставщика");
+      if (state.seller !== "all" && seller !== state.seller) {
+        return false;
+      }
+      if (!query) {
+        return true;
+      }
+      const haystack = normalizeText(product.name) + " " + normalizeText(product.description);
+      return haystack.indexOf(query) !== -1;
+    });
+  }
+
+  function formatMoney(value) {
+    return currencyFormatter.format(value / 100);
+  }
+
+  function renderSummary(shownCount) {
+    const total = products.length;
+    const sellers = new Set();
+    let minPrice = null;
+    let maxPrice = null;
+
+    for (const product of products) {
+      sellers.add(safeText(product.seller, "Без поставщика"));
+      if (typeof product.price_value === "number" && Number.isFinite(product.price_value)) {
+        if (minPrice === null || product.price_value < minPrice) minPrice = product.price_value;
+        if (maxPrice === null || product.price_value > maxPrice) maxPrice = product.price_value;
+      }
+    }
+
+    let priceText = "нет данных";
+    if (minPrice !== null && maxPrice !== null) {
+      priceText = formatMoney(minPrice) + " — " + formatMoney(maxPrice);
+    }
+
+    summaryEl.textContent =
+      "Показано " + shownCount + " из " + total +
+      " · поставщиков: " + sellers.size +
+      " · цены от " + (minPrice === null ? "—" : formatMoney(minPrice)) +
+      " до " + (maxPrice === null ? "—" : formatMoney(maxPrice));
+
+    if (total === 0) {
+      summaryEl.textContent = "Показано 0 из 0 · поставщиков: 0 · цены: нет данных";
+    } else if (minPrice === null) {
+      summaryEl.textContent =
+        "Показано " + shownCount + " из " + total +
+        " · поставщиков: " + sellers.size +
+        " · цены: нет данных";
+    }
+  }
+
+  function render() {
+    const filtered = getSorted(getFiltered());
+    gridEl.replaceChildren();
+    for (const product of filtered) {
+      gridEl.appendChild(createCard(product));
+    }
+    emptyEl.hidden = filtered.length !== 0;
+    renderSummary(filtered.length);
+  }
+
+  function fillSellerOptions() {
+    const sellers = Array.from(
+      new Set(products.map((product) => safeText(product.seller, "Без поставщика")))
+    ).sort((a, b) => a.localeCompare(b, "ru", { sensitivity: "base" }));
+
+    sellerEl.replaceChildren();
+    const allOption = document.createElement("option");
+    allOption.value = "all";
+    allOption.textContent = "Все поставщики";
+    sellerEl.appendChild(allOption);
+
+    for (const seller of sellers) {
+      const option = document.createElement("option");
+      option.value = seller;
+      option.textContent = seller;
+      sellerEl.appendChild(option);
+    }
+  }
+
+  let debounceTimer = null;
+  searchEl.addEventListener("input", () => {
+    const value = searchEl.value;
+    window.clearTimeout(debounceTimer);
+    debounceTimer = window.setTimeout(() => {
+      state.query = value;
+      render();
+    }, 150);
+  });
+
+  sellerEl.addEventListener("change", () => {
+    state.seller = sellerEl.value;
+    render();
+  });
+
+  sortEl.addEventListener("change", () => {
+    state.sort = sortEl.value;
+    render();
+  });
+
+  fillSellerOptions();
+  render();
+})();
+  </script>
+</body>
+</html>
